@@ -38,6 +38,29 @@ Keep that test; extend it if the client starts using another service.
 **Reference trap:** the original `dsh-plugin-focus` client bundle also wrote
 package names into `exports.inject`. Do not copy that line from it.
 
+## 1a. `window.__ModuleLoader__.load({ id })` must be the **package name**
+
+**Incident (2026-12-22, DSH 0.3.0-rc.4):** the host half loaded and
+`proxy_status` / `proxy_set` worked, but the browser showed no sidebar switch:
+inspect `Slots.listSubTree` listed only `cordis-panel` and `multi-root-folders`
+as `sidebar.footer.action` occupants. The bundle registered
+
+```js
+window.__ModuleLoader__.load({ id: "dsh-plugin-proxy/client", ... }) // WRONG
+```
+
+The boot graph (`dsh-client-modules`) keys every package row by its **package
+name** (`graphRow(packageName, rev, …)` → `row.id`), and `arriveScript` looks
+the factory up as `this.factories.get(row.id)`. `register()` stores whatever
+`id` the bundle passed, so a `/client`-suffixed id is stored under a name no
+row will ever look up: **no error, the row simply never activates**. 0.3's
+dsh-doc template (`dsh-doc/templates/decoration/client.js`) uses the package
+name as `id`. The `cssId` / `<style data-plugin-css>` dedupe tag is a page-local
+marker and can stay as-is.
+
+**Regression guard:** `test/client-shape.mjs` now asserts the registration id
+equals `package.json`'s `name`.
+
 ## 1b. DSH 0.2.0-rc.2 removed `settingsScope` — use `configForms`
 
 The client-side `settingsScope` service and the plugin-registered settings

@@ -12,6 +12,11 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 const clientSource = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+// The client-modules boot graph keys a package's row by its package name and
+// looks the factory up under `row.id`; the bundle must register that exact id.
+const packageName = JSON.parse(
+  await readFile(new URL('../package.json', import.meta.url), 'utf8')
+).name
 
 /**
  * Load the browser bundle in a VM with a stubbed module loader and a stubbed
@@ -30,7 +35,7 @@ function loadClient() {
     },
   })
   vm.runInContext(clientSource, context)
-  assert.equal(registration?.id, 'dsh-plugin-proxy/client')
+  assert.equal(registration?.id, packageName)
 
   const client = registration.factory((specifier) => {
     if (specifier === 'react') {
