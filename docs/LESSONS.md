@@ -92,6 +92,21 @@ the returned handle is a wrapper, and `owner.fiber === returnedFiber` is
 `test/apply.mjs` → `emitVolatileUpdate()` is the working reference.
 
 
+## 1c. DSH 0.3.0-rc.4: `engines.dsh` decides compatibility; cordis 4.2 moved the resolved config to `fiber.effectiveConfig`
+
+DSH 0.3.0-rc.4 ships cordis 4.2.1. There `fiber.config` is the **raw** input, and the
+resolved config — the object `apply(ctx, config)` receives, with its `.volatile()`
+references — moved to `fiber.effectiveConfig`. The loader's `_commitVolatile` reads
+`volatileEntries(fiber.effectiveConfig)`. A test that captured `fiber.config` got plain
+values (no `.get()`), so the live-update assertions failed while the plugin itself was
+fine. Fix any harness to read `fiber.effectiveConfig`.
+
+Since 0.2.1-alpha.3 the compatibility check reads `engines.dsh` first when present and
+ignores `@deepseek-ai/dsh*` peer ranges; without it every `@deepseek-ai/dsh*` peer
+range must match. Add `"engines": { "dsh": "^0.3.0-rc.4" }` and keep the peer ranges
+aligned. React peer moves to `^19.3.1` (client runtime is React 19 since 0.2.3-alpha.2).
+Plugins built for 0.2 are refused with `incompatible-version` at bundle level.
+
 ## 2. Node 24 test runner: use `node --test test/*.mjs`
 
 `node --test test/` fails on Node 24 (a directory is not a module). The

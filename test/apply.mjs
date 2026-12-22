@@ -105,7 +105,11 @@ function createHarness() {
       await fiber
       // Read the references only after the fiber resolved: before that the
       // volatile wrappers do not exist yet, so a commit would write nowhere.
-      mounted = { ctx, fiber, references: fiber.config }
+      // cordis ≥4.2 keeps `fiber.config` as the raw input and publishes the
+      // resolved config (the object `apply` receives, with its volatile
+      // references) as `fiber.effectiveConfig` — the loader's `_commitVolatile`
+      // reads `effectiveConfig` for the same reason.
+      mounted = { ctx, fiber, references: fiber.effectiveConfig }
       await settle()
       return { ctx, fiber, tools, sections }
     },
