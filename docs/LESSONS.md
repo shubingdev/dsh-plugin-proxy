@@ -130,6 +130,26 @@ range must match. Add `"engines": { "dsh": "^0.3.0-rc.4" }` and keep the peer ra
 aligned. React peer moves to `^19.3.1` (client runtime is React 19 since 0.2.3-alpha.2).
 Plugins built for 0.2 are refused with `incompatible-version` at bundle level.
 
+## 1d. DSH 0.4.0-rc.2: a version-only bump — every used surface survived
+
+`list_bundles` refused the bundle with `incompatible-version`,
+`requirements: { engines.dsh: "^0.3.0-rc.4" }`, `runtimeVersion: 0.4.0-rc.2`.
+Bump `engines.dsh` to `^0.4.0-rc.2` and the seven `@deepseek-ai/dsh-*` peers with it.
+
+Read `v0.3.0-rc.4` → `v0.4.0-alpha.3` (not `v0.4.0-rc.2`, which describes the next
+release) — none of those guide items touch the proxy plugin's surfaces:
+
+- host: `Config.volatile()`, `ctx.get('settings')` (service name stays `settings`),
+  `settings.update(entryId, patch, expectedRevision)`, `ctx.systemPrompt.section(...)`
+  (a finite `order` is still accepted), `ctx.tools.register(defineTool({…}))` with
+  `presentCall`/`rawInput`, `ctx.on('loader/volatile-update', …)` still emitted on the
+  fiber's own ctx, `ctx.emit('proxy/status', …)`;
+- client: `slots.inject`/`slots.register`, `sidebar.footer.action`, `plugins.row.config`,
+  `configForms.get(...)`, `window.__ModuleLoader__.load({ id: <package name> })`.
+
+Runtime here: cordis 4.3.0, schemastery 3.21.0, React 19.3.1, dsh-* 0.4.0-rc.2.
+If a future bump again names only a version, repeat this check before touching code.
+
 ## 2. Node 24 test runner: use `node --test test/*.mjs`
 
 `node --test test/` fails on Node 24 (a directory is not a module). The
